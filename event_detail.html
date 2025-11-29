@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - UniEvents{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'event_list' %}">Басты бет</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ event.title }}</li>
+              </ol>
+            </nav>
+
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">{{ event.title }}</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted"><strong>Өтетін уақыты:</strong></p>
+                            <h4>📅 {{ event.date|date:"d F Y, H:i" }}</h4>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted"><strong>Өтетін орны:</strong></p>
+                            <h4>📍 {{ event.location }}</h4>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="mt-4">Сипаттамасы:</h5>
+                    <p class="lead">{{ event.description|linebreaks }}</p>
+                    
+                    <div class="alert alert-info mt-4">
+                        <strong>Ұйымдастырушы:</strong> {{ event.organizer.username|title }} <br>
+                        <strong>Құрылған күні:</strong> {{ event.created_at|date:"d.m.Y" }}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        {% if user.is_authenticated %}
+                            {% if is_registered %}
+                                <button class="btn btn-success btn-lg" disabled>
+                                    ✅ Сіз қатысушысыз
+                                </button>
+                                <small class="text-center text-muted">Сіз бұл шараға сәтті тіркелдіңіз.</small>
+                            {% else %}
+                                <a href="{% url 'register_event' event.id %}" class="btn btn-primary btn-lg">
+                                    Қатысуға тіркелу
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="/admin/login/?next={{ request.path }}" class="btn btn-warning btn-lg">
+                                Тіркелу үшін жүйеге кіріңіз
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer text-muted text-center">
+                    Қазіргі тіркелгендер саны: {{ event.registrations.count }} адам
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
